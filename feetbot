@@ -6,36 +6,30 @@ local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
 local LocalPlayer = Players.LocalPlayer
 local Camera = Workspace.CurrentCamera
-
 -- EXCLUDE LISTE
 local ExcludedPlayers = {}
-
 -- UI ERSTELLUNG
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "NexusCombatUI"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
-
 -- Hauptfenster
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
-MainFrame.Size = UDim2.new(0, 320, 0, 600)
-MainFrame.Position = UDim2.new(0.5, -160, 0.5, -280)
+MainFrame.Size = UDim2.new(0, 320, 0, 660)
+MainFrame.Position = UDim2.new(0.5, -160, 0.5, -300)
 MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 MainFrame.BorderSizePixel = 0
 MainFrame.ClipsDescendants = true
 MainFrame.Parent = ScreenGui
-
 local UICorner = Instance.new("UICorner")
 UICorner.CornerRadius = UDim.new(0, 8)
 UICorner.Parent = MainFrame
-
 local UIStroke = Instance.new("UIStroke")
 UIStroke.Color = Color3.fromRGB(45, 45, 45)
 UIStroke.Thickness = 1
 UIStroke.Parent = MainFrame
-
 -- Titelzeile
 local TitleBar = Instance.new("Frame")
 TitleBar.Name = "TitleBar"
@@ -43,7 +37,6 @@ TitleBar.Size = UDim2.new(1, 0, 0, 45)
 TitleBar.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
 TitleBar.BorderSizePixel = 0
 TitleBar.Parent = MainFrame
-
 local TitleLabel = Instance.new("TextLabel")
 TitleLabel.Size = UDim2.new(1, -20, 1, 0)
 TitleLabel.Position = UDim2.new(0, 15, 0, 0)
@@ -54,7 +47,6 @@ TitleLabel.Font = Enum.Font.GothamBold
 TitleLabel.TextSize = 14
 TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
 TitleLabel.Parent = TitleBar
-
 -- Scroll-Inhalt
 local Container = Instance.new("ScrollingFrame")
 Container.Size = UDim2.new(1, -20, 1, -60)
@@ -65,12 +57,10 @@ Container.ScrollBarThickness = 2
 Container.ScrollBarImageColor3 = Color3.fromRGB(60, 60, 60)
 Container.CanvasSize = UDim2.new(0, 0, 0, 0)
 Container.Parent = MainFrame
-
 local UIListLayout = Instance.new("UIListLayout")
 UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
 UIListLayout.Padding = UDim.new(0, 8)
 UIListLayout.Parent = Container
-
 -- Visueller FOV-Kreis
 local FOVCircle = Drawing.new("Circle")
 FOVCircle.Color = Color3.fromRGB(255, 255, 255)
@@ -78,7 +68,6 @@ FOVCircle.Thickness = 1
 FOVCircle.NumSides = 64
 FOVCircle.Filled = false
 FOVCircle.Visible = false
-
 -- UI ERSTELLUNGS-HELFER
 local function createToggle(name, labelText, default)
     local Row = Instance.new("Frame")
@@ -88,7 +77,6 @@ local function createToggle(name, labelText, default)
     local RowCorner = Instance.new("UICorner")
     RowCorner.CornerRadius = UDim.new(0, 6)
     RowCorner.Parent = Row
-
     local Label = Instance.new("TextLabel")
     Label.Size = UDim2.new(0.7, 0, 1, 0)
     Label.Position = UDim2.new(0, 12, 0, 0)
@@ -99,7 +87,6 @@ local function createToggle(name, labelText, default)
     Label.TextSize = 13
     Label.TextXAlignment = Enum.TextXAlignment.Left
     Label.Parent = Row
-
     local Button = Instance.new("TextButton")
     Button.Size = UDim2.new(0, 45, 0, 22)
     Button.Position = UDim2.new(1, -57, 0.5, -11)
@@ -110,7 +97,6 @@ local function createToggle(name, labelText, default)
     local BtnCorner = Instance.new("UICorner")
     BtnCorner.CornerRadius = UDim.new(1, 0)
     BtnCorner.Parent = Button
-
     local Circle = Instance.new("Frame")
     Circle.Size = UDim2.new(0, 16, 0, 16)
     Circle.Position = default and UDim2.new(1, -19, 0.5, -8) or UDim2.new(0, 3, 0.5, -8)
@@ -120,7 +106,6 @@ local function createToggle(name, labelText, default)
     local CircleCorner = Instance.new("UICorner")
     CircleCorner.CornerRadius = UDim.new(1, 0)
     CircleCorner.Parent = Circle
-
     local state = default
     Button.MouseButton1Click:Connect(function()
         state = not state
@@ -133,7 +118,6 @@ local function createToggle(name, labelText, default)
     Row.Parent = Container
     return function() return state end
 end
-
 local function createSlider(name, labelText, min, max, default)
     local Row = Instance.new("Frame")
     Row.Size = UDim2.new(1, 0, 0, 55)
@@ -142,7 +126,6 @@ local function createSlider(name, labelText, min, max, default)
     local RowCorner = Instance.new("UICorner")
     RowCorner.CornerRadius = UDim.new(0, 6)
     RowCorner.Parent = Row
-
     local Label = Instance.new("TextLabel")
     Label.Size = UDim2.new(0.7, 0, 0, 25)
     Label.Position = UDim2.new(0, 12, 0, 4)
@@ -153,7 +136,6 @@ local function createSlider(name, labelText, min, max, default)
     Label.TextSize = 13
     Label.TextXAlignment = Enum.TextXAlignment.Left
     Label.Parent = Row
-
     local ValueLabel = Instance.new("TextLabel")
     ValueLabel.Size = UDim2.new(0.3, 0, 0, 25)
     ValueLabel.Position = UDim2.new(1, -102, 0, 4)
@@ -164,7 +146,6 @@ local function createSlider(name, labelText, min, max, default)
     ValueLabel.TextSize = 12
     ValueLabel.TextXAlignment = Enum.TextXAlignment.Right
     ValueLabel.Parent = Row
-
     local SliderBar = Instance.new("TextButton")
     SliderBar.Size = UDim2.new(1, -24, 0, 6)
     SliderBar.Position = UDim2.new(0, 12, 0, 38)
@@ -175,7 +156,6 @@ local function createSlider(name, labelText, min, max, default)
     local BarCorner = Instance.new("UICorner")
     BarCorner.CornerRadius = UDim.new(1, 0)
     BarCorner.Parent = SliderBar
-
     local Fill = Instance.new("Frame")
     local startPerc = (default - min) / (max - min)
     Fill.Size = UDim2.new(startPerc, 0, 1, 0)
@@ -185,7 +165,6 @@ local function createSlider(name, labelText, min, max, default)
     local FillCorner = Instance.new("UICorner")
     FillCorner.CornerRadius = UDim.new(1, 0)
     FillCorner.Parent = Fill
-
     local currentValue = default
     local function updateSlider(input)
         local percentage = math.clamp((input.Position.X - SliderBar.AbsolutePosition.X) / SliderBar.AbsoluteSize.X, 0, 1)
@@ -193,7 +172,6 @@ local function createSlider(name, labelText, min, max, default)
         Fill.Size = UDim2.new((currentValue - min) / (max - min), 0, 1, 0)
         ValueLabel.Text = tostring(currentValue)
     end
-
     local dragging = false
     SliderBar.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = true updateSlider(input) end
@@ -208,7 +186,6 @@ local function createSlider(name, labelText, min, max, default)
     Row.Parent = Container
     return function() return currentValue end
 end
-
 local function createKeybind(name, labelText, defaultKey)
     local Row = Instance.new("Frame")
     Row.Size = UDim2.new(1, 0, 0, 40)
@@ -217,7 +194,6 @@ local function createKeybind(name, labelText, defaultKey)
     local RowCorner = Instance.new("UICorner")
     RowCorner.CornerRadius = UDim.new(0, 6)
     RowCorner.Parent = Row
-
     local Label = Instance.new("TextLabel")
     Label.Size = UDim2.new(0.6, 0, 1, 0)
     Label.Position = UDim2.new(0, 12, 0, 0)
@@ -228,7 +204,6 @@ local function createKeybind(name, labelText, defaultKey)
     Label.TextSize = 13
     Label.TextXAlignment = Enum.TextXAlignment.Left
     Label.Parent = Row
-
     local BindBtn = Instance.new("TextButton")
     BindBtn.Size = UDim2.new(0, 70, 0, 24)
     BindBtn.Position = UDim2.new(1, -82, 0.5, -12)
@@ -242,15 +217,12 @@ local function createKeybind(name, labelText, defaultKey)
     local BtnCorner = Instance.new("UICorner")
     BtnCorner.CornerRadius = UDim.new(0, 4)
     BtnCorner.Parent = BindBtn
-
     local currentKey = defaultKey
     local listening = false
-
     BindBtn.MouseButton1Click:Connect(function()
         listening = true
         BindBtn.Text = "..."
     end)
-
     UserInputService.InputBegan:Connect(function(input)
         if listening and input.UserInputType == Enum.UserInputType.Keyboard then
             currentKey = input.KeyCode
@@ -262,7 +234,6 @@ local function createKeybind(name, labelText, defaultKey)
     Row.Parent = Container
     return function() return currentKey end
 end
-
 -- GENERIERE ELEMENTE
 local GetMasterToggle   = createToggle("MasterToggle", "Aim Aktivieren", true)
 local GetEspToggle      = createToggle("EspToggle", "ESP Boxen Aktivieren", true)
@@ -270,11 +241,12 @@ local GetEspScale       = createSlider("EspScale", "ESP Boxen-Größe (%)", 50, 
 local GetFovDetection   = createSlider("FOV", "FOV Radius", 30, 300, 120)
 local GetTargetLock     = createToggle("TargetLock", "Target Lock-On", true)
 local GetWallCheck      = createToggle("WallCheck", "Wall Check (Sichtprüfung)", true)
+local GetSpinToggle     = createToggle("SpinToggle", "Spinbot Aktivieren", false)
+local GetSpinSpeed      = createSlider("SpinSpeed", "Spin Speed", 1, 50, 5)
 local GetAimKeybind     = createKeybind("AimKey", "Aim Taste halten", Enum.KeyCode.Q)
 local GetFlyKeybind     = createKeybind("FlyKey", "Fly Taste (toggle)", Enum.KeyCode.X)
 local GetNoclipKeybind  = createKeybind("NoclipKey", "Noclip Taste (toggle)", Enum.KeyCode.B)
 local GetMenuKeybind    = createKeybind("MenuKey", "Menü Taste", Enum.KeyCode.RightShift)
-
 -- SPIELER AUSSCHLUSS-LISTE UI ELEMENT
 local ExcludeHeader = Instance.new("TextLabel")
 ExcludeHeader.Size = UDim2.new(1, 0, 0, 25)
@@ -284,7 +256,6 @@ ExcludeHeader.TextColor3 = Color3.fromRGB(150, 150, 150)
 ExcludeHeader.Font = Enum.Font.GothamBold
 ExcludeHeader.TextSize = 11
 ExcludeHeader.Parent = Container
-
 -- Suchfeld für Spieler
 local SearchBox = Instance.new("TextBox")
 SearchBox.Name = "SearchBox"
@@ -297,20 +268,16 @@ SearchBox.TextColor3 = Color3.fromRGB(230, 230, 230)
 SearchBox.Font = Enum.Font.Gotham
 SearchBox.TextSize = 12
 SearchBox.Parent = Container
-
 local SearchCorner = Instance.new("UICorner")
 SearchCorner.CornerRadius = UDim.new(0, 4)
 SearchCorner.Parent = SearchBox
-
 local ListContainer = Instance.new("Frame")
 ListContainer.Size = UDim2.new(1, 0, 0, 120)
 ListContainer.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
 ListContainer.Parent = Container
-
 local ListCorner = Instance.new("UICorner")
 ListCorner.CornerRadius = UDim.new(0, 6)
 ListCorner.Parent = ListContainer
-
 local ListScroll = Instance.new("ScrollingFrame")
 ListScroll.Size = UDim2.new(1, -10, 1, -10)
 ListScroll.Position = UDim2.new(0, 5, 0, 5)
@@ -319,12 +286,10 @@ ListScroll.BorderSizePixel = 0
 ListScroll.ScrollBarThickness = 2
 ListScroll.ScrollBarImageColor3 = Color3.fromRGB(50, 50, 50)
 ListScroll.Parent = ListContainer
-
 local ListLayout = Instance.new("UIListLayout")
 ListLayout.SortOrder = Enum.SortOrder.Name
 ListLayout.Padding = UDim.new(0, 4)
 ListLayout.Parent = ListScroll
-
 local function updateExcludeList()
     for _, child in ipairs(ListScroll:GetChildren()) do
         if child:IsA("TextButton") then child:Destroy() end
@@ -365,13 +330,11 @@ local function updateExcludeList()
     ListScroll.CanvasSize = UDim2.new(0, 0, 0, ListLayout.AbsoluteContentSize.Y)
     Container.CanvasSize = UDim2.new(0, 0, 0, UIListLayout.AbsoluteContentSize.Y + 15)
 end
-
 SearchBox:GetPropertyChangedSignal("Text"):Connect(updateExcludeList)
 Players.PlayerAdded:Connect(function(p) task.wait(0.5) updateExcludeList() end)
 Players.PlayerRemoving:Connect(function(p) ExcludedPlayers[p.Name] = nil updateExcludeList() end)
 updateExcludeList()
 Container.CanvasSize = UDim2.new(0, 0, 0, UIListLayout.AbsoluteContentSize.Y + 15)
-
 -- MENÜ SCHLIESSEN / ÖFFNEN
 local MenuVisible = true
 UserInputService.InputBegan:Connect(function(input, processed)
@@ -380,7 +343,6 @@ UserInputService.InputBegan:Connect(function(input, processed)
         MainFrame.Visible = MenuVisible
     end
 end)
-
 -- Dragging
 local dragging, dragStart, startPos
 TitleBar.InputBegan:Connect(function(input)
@@ -397,7 +359,6 @@ end)
 UserInputService.InputEnded:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 then dragging = false end
 end)
-
 -- ====================================================================
 -- ESP LOGIK ENGINE
 -- ====================================================================
@@ -422,13 +383,11 @@ Players.PlayerRemoving:Connect(removeEsp)
 for _, p in ipairs(Players:GetPlayers()) do
     if p ~= LocalPlayer then createEsp(p) end
 end
-
 -- ====================================================================
 -- AIMBOT LOGIK ENGINE
 -- ====================================================================
 local CurrentTarget = nil
 local IsAiming = false
-
 local function isVisible(targetPart)
     if not GetWallCheck() then return true end
     local character = LocalPlayer.Character
@@ -442,7 +401,6 @@ local function isVisible(targetPart)
     local raycastResult = Workspace:Raycast(origin, direction, raycastParams)
     return raycastResult == nil
 end
-
 local function getClosestPlayerToMouse()
     local closestPlayer = nil
     local shortestDistance = GetFovDetection()
@@ -467,19 +425,92 @@ local function getClosestPlayerToMouse()
     end
     return closestPlayer
 end
-
 UserInputService.InputBegan:Connect(function(input, processed)
     if not processed and input.KeyCode == GetAimKeybind() then
         IsAiming = true
     end
 end)
-
 UserInputService.InputEnded:Connect(function(input)
     if input.KeyCode == GetAimKeybind() then
         IsAiming = false
         if not GetTargetLock() then
             CurrentTarget = nil
         end
+    end
+end)
+-- ====================================================================
+-- SPINBOT (UI toggle only — no keybind)
+-- ====================================================================
+local spinAngVel = nil
+local spinConn = nil
+
+local function getHRP()
+    local char = LocalPlayer.Character
+    if not char then return nil end
+    return char:FindFirstChild("HumanoidRootPart")
+end
+
+local function stopSpinbot()
+    if spinConn then
+        spinConn:Disconnect()
+        spinConn = nil
+    end
+    if spinAngVel then
+        pcall(function() spinAngVel:Destroy() end)
+        spinAngVel = nil
+    end
+    local hrp = getHRP()
+    if hrp then
+        local old = hrp:FindFirstChild("PiggieSpin")
+        if old then old:Destroy() end
+    end
+end
+
+local function startSpinbot()
+    stopSpinbot()
+    local hrp = getHRP()
+    if not hrp then return end
+    spinAngVel = Instance.new("BodyAngularVelocity")
+    spinAngVel.Name = "PiggieSpin"
+    spinAngVel.MaxTorque = Vector3.new(0, math.huge, 0)
+    spinAngVel.P = 1250
+    spinAngVel.AngularVelocity = Vector3.new(0, GetSpinSpeed() * 2, 0)
+    spinAngVel.Parent = hrp
+    spinConn = RunService.Heartbeat:Connect(function()
+        if not GetSpinToggle() then
+            stopSpinbot()
+            return
+        end
+        local h = getHRP()
+        if not h then return end
+        if not spinAngVel or spinAngVel.Parent ~= h then
+            if spinAngVel then pcall(function() spinAngVel:Destroy() end) end
+            spinAngVel = Instance.new("BodyAngularVelocity")
+            spinAngVel.Name = "PiggieSpin"
+            spinAngVel.MaxTorque = Vector3.new(0, math.huge, 0)
+            spinAngVel.P = 1250
+            spinAngVel.Parent = h
+        end
+        spinAngVel.AngularVelocity = Vector3.new(0, GetSpinSpeed() * 2, 0)
+    end)
+end
+
+-- Watch toggle state
+local lastSpinState = false
+RunService.Heartbeat:Connect(function()
+    local on = GetSpinToggle()
+    if on and not lastSpinState then
+        startSpinbot()
+    elseif not on and lastSpinState then
+        stopSpinbot()
+    end
+    lastSpinState = on
+end)
+
+LocalPlayer.CharacterAdded:Connect(function()
+    task.wait(0.6)
+    if GetSpinToggle() then
+        startSpinbot()
     end
 end)
 
@@ -494,7 +525,6 @@ local ctrl = {f = 0, b = 0, l = 0, r = 0}
 local lastctrl = {f = 0, b = 0, l = 0, r = 0}
 local flySpeedVal = 0
 local maxspeed = 50
-
 local function stopFlyInternal()
     nowe = false
     tpwalking = false
@@ -503,7 +533,6 @@ local function stopFlyInternal()
     local hum = char:FindFirstChildOfClass("Humanoid")
     if hum then
         hum.PlatformStand = false
-        -- Re-enable ALL states so jump works again
         for _, state in ipairs(Enum.HumanoidStateType:GetEnumItems()) do
             pcall(function() hum:SetStateEnabled(state, true) end)
         end
@@ -513,7 +542,6 @@ local function stopFlyInternal()
         pcall(function()
             hum:ChangeState(Enum.HumanoidStateType.Running)
         end)
-        -- Force jump power back if game uses it
         if hum.UseJumpPower ~= nil then
             hum.UseJumpPower = true
         end
@@ -527,7 +555,6 @@ local function stopFlyInternal()
     if char:FindFirstChild("Animate") then
         char.Animate.Disabled = false
     end
-    -- Resume animation tracks
     if hum then
         for _, track in ipairs(hum:GetPlayingAnimationTracks()) do
             pcall(function() track:AdjustSpeed(1) end)
@@ -539,16 +566,12 @@ local function stopFlyInternal()
     lastctrl = {f = 0, b = 0, l = 0, r = 0}
     flySpeedVal = 0
 end
-
 local function startFlyInternal()
     local char = LocalPlayer.Character
     if not char then return end
     local hum = char:FindFirstChildOfClass("Humanoid")
     if not hum then return end
-
     nowe = true
-
-    -- tpwalking boost loops
     for i = 1, speeds do
         task.spawn(function()
             local hb = RunService.Heartbeat
@@ -562,14 +585,12 @@ local function startFlyInternal()
             end
         end)
     end
-
     if char:FindFirstChild("Animate") then
         char.Animate.Disabled = true
     end
     for _, track in ipairs(hum:GetPlayingAnimationTracks()) do
         track:AdjustSpeed(0)
     end
-
     for _, state in ipairs({
         Enum.HumanoidStateType.Climbing, Enum.HumanoidStateType.FallingDown,
         Enum.HumanoidStateType.Flying, Enum.HumanoidStateType.Freefall,
@@ -583,7 +604,6 @@ local function startFlyInternal()
         pcall(function() hum:SetStateEnabled(state, false) end)
     end
     pcall(function() hum:ChangeState(Enum.HumanoidStateType.Swimming) end)
-
     local torso
     if hum.RigType == Enum.HumanoidRigType.R6 then
         torso = char:FindFirstChild("Torso")
@@ -592,25 +612,20 @@ local function startFlyInternal()
     end
     if not torso then torso = char:FindFirstChild("HumanoidRootPart") end
     if not torso then return end
-
     flyBg = Instance.new("BodyGyro")
     flyBg.P = 9e4
     flyBg.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
     flyBg.CFrame = torso.CFrame
     flyBg.Parent = torso
-
     flyBv = Instance.new("BodyVelocity")
     flyBv.Velocity = Vector3.new(0, 0.1, 0)
     flyBv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
     flyBv.Parent = torso
-
     hum.PlatformStand = true
-
     task.spawn(function()
         while nowe and LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid") and LocalPlayer.Character:FindFirstChildOfClass("Humanoid").Health > 0 do
             RunService.RenderStepped:Wait()
             if not flyBv or not flyBg then break end
-
             if ctrl.l + ctrl.r ~= 0 or ctrl.f + ctrl.b ~= 0 then
                 flySpeedVal = flySpeedVal + 0.5 + (flySpeedVal / maxspeed)
                 if flySpeedVal > maxspeed then flySpeedVal = maxspeed end
@@ -618,7 +633,6 @@ local function startFlyInternal()
                 flySpeedVal = flySpeedVal - 1
                 if flySpeedVal < 0 then flySpeedVal = 0 end
             end
-
             local camCF = Workspace.CurrentCamera.CFrame
             if (ctrl.l + ctrl.r) ~= 0 or (ctrl.f + ctrl.b) ~= 0 then
                 flyBv.Velocity = ((camCF.LookVector * (ctrl.f + ctrl.b)) + ((camCF * CFrame.new(ctrl.l + ctrl.r, (ctrl.f + ctrl.b) * 0.2, 0)).Position - camCF.Position)) * flySpeedVal
@@ -633,7 +647,6 @@ local function startFlyInternal()
         stopFlyInternal()
     end)
 end
-
 -- Fly key controls (WASD while flying)
 UserInputService.InputBegan:Connect(function(input, processed)
     if processed then return end
@@ -658,14 +671,12 @@ UserInputService.InputBegan:Connect(function(input, processed)
         if hrp then hrp.CFrame = hrp.CFrame * CFrame.new(0, -2, 0) end
     end
 end)
-
 UserInputService.InputEnded:Connect(function(input)
     if input.KeyCode == Enum.KeyCode.W then ctrl.f = 0 end
     if input.KeyCode == Enum.KeyCode.S then ctrl.b = 0 end
     if input.KeyCode == Enum.KeyCode.A then ctrl.l = 0 end
     if input.KeyCode == Enum.KeyCode.D then ctrl.r = 0 end
 end)
-
 LocalPlayer.CharacterAdded:Connect(function(char)
     task.wait(0.7)
     stopFlyInternal()
@@ -680,27 +691,21 @@ LocalPlayer.CharacterAdded:Connect(function(char)
         end
     end
 end)
-
-
 -- ====================================================================
 -- NOCLIP
 -- ====================================================================
 local noClipEnabled = false
-
 local function isDescendantOfTerrain(part)
     local terrain = Workspace.Terrain
     return terrain and terrain:IsAncestorOf(part)
 end
-
 local function setNoclip(state)
     noClipEnabled = state
     if not state then
-        -- restore collisions on character parts when turning off
         local char = LocalPlayer.Character
         if char then
             for _, part in ipairs(char:GetDescendants()) do
                 if part:IsA("BasePart") and not isDescendantOfTerrain(part) then
-                    -- only restore typical collidable parts
                     if part.Name == "HumanoidRootPart" or part.Name == "Torso" or part.Name == "UpperTorso" or part.Name == "LowerTorso" or part.Name == "Head" then
                         part.CanCollide = true
                     end
@@ -709,14 +714,12 @@ local function setNoclip(state)
         end
     end
 end
-
 UserInputService.InputBegan:Connect(function(input, processed)
     if processed then return end
     if input.KeyCode == GetNoclipKeybind() then
         setNoclip(not noClipEnabled)
     end
 end)
-
 RunService.Stepped:Connect(function()
     if not noClipEnabled then return end
     local char = LocalPlayer.Character
@@ -727,18 +730,14 @@ RunService.Stepped:Connect(function()
         end
     end
 end)
-
 LocalPlayer.CharacterAdded:Connect(function()
-    -- keep noclip state if it was on; collisions reapplied each stepped
 end)
-
 -- Main Loop
 RunService.RenderStepped:Connect(function()
     local mousePos = UserInputService:GetMouseLocation()
     FOVCircle.Position = mousePos
     FOVCircle.Radius = GetFovDetection()
     FOVCircle.Visible = GetMasterToggle() and MenuVisible
-
     for player, box in pairs(esps) do
         local char = player.Character
         local root = char and char:FindFirstChild("HumanoidRootPart")
@@ -760,12 +759,10 @@ RunService.RenderStepped:Connect(function()
             box.Visible = false
         end
     end
-
     if not GetMasterToggle() then
         CurrentTarget = nil
         return
     end
-
     if CurrentTarget then
         local char = CurrentTarget.Character
         local hum = char and char:FindFirstChild("Humanoid")
@@ -774,7 +771,6 @@ RunService.RenderStepped:Connect(function()
             CurrentTarget = nil
         end
     end
-
     if IsAiming then
         if GetTargetLock() then
             if not CurrentTarget then
@@ -795,9 +791,8 @@ RunService.RenderStepped:Connect(function()
         end
     end
 end)
-
 print("========================================")
 print("  big piggie pro script reborn LOADED")
-print("  Aim: Q hold | Fly: X | Noclip: B | Menu: RightShift")
-print("  Fly: WASD move, Space up, Ctrl down | Noclip: B toggle")
+print("  Aim: Q | Fly: X | Noclip: B | Menu: RightShift")
+print("  Spinbot: UI toggle only (no bind)")
 print("========================================")
