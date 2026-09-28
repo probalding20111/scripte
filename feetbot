@@ -14,7 +14,79 @@ ScreenGui.Name = "NexusCombatUI"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
--- Hauptfenster
+
+-- PASSWORD GATE
+local ScriptUnlocked = false
+local PASSWORD = "eater434"
+
+local AuthFrame = Instance.new("Frame")
+AuthFrame.Name = "AuthFrame"
+AuthFrame.Size = UDim2.new(0, 280, 0, 140)
+AuthFrame.Position = UDim2.new(0.5, -140, 0.5, -70)
+AuthFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+AuthFrame.BorderSizePixel = 0
+AuthFrame.Active = true
+AuthFrame.Draggable = true
+AuthFrame.Parent = ScreenGui
+local AuthCorner = Instance.new("UICorner")
+AuthCorner.CornerRadius = UDim.new(0, 8)
+AuthCorner.Parent = AuthFrame
+local AuthStroke = Instance.new("UIStroke")
+AuthStroke.Color = Color3.fromRGB(45, 45, 45)
+AuthStroke.Thickness = 1
+AuthStroke.Parent = AuthFrame
+local AuthTitle = Instance.new("TextLabel")
+AuthTitle.Size = UDim2.new(1, 0, 0, 36)
+AuthTitle.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+AuthTitle.BorderSizePixel = 0
+AuthTitle.Text = "  Password Required"
+AuthTitle.TextColor3 = Color3.fromRGB(240, 240, 240)
+AuthTitle.Font = Enum.Font.GothamBold
+AuthTitle.TextSize = 14
+AuthTitle.TextXAlignment = Enum.TextXAlignment.Left
+AuthTitle.Parent = AuthFrame
+local AuthTitleCorner = Instance.new("UICorner")
+AuthTitleCorner.CornerRadius = UDim.new(0, 8)
+AuthTitleCorner.Parent = AuthTitle
+local AuthBox = Instance.new("TextBox")
+AuthBox.Size = UDim2.new(1, -24, 0, 32)
+AuthBox.Position = UDim2.new(0, 12, 0, 48)
+AuthBox.BackgroundColor3 = Color3.fromRGB(40, 40, 48)
+AuthBox.BorderSizePixel = 0
+AuthBox.PlaceholderText = "Enter password..."
+AuthBox.PlaceholderColor3 = Color3.fromRGB(120, 120, 120)
+AuthBox.Text = ""
+AuthBox.TextColor3 = Color3.fromRGB(230, 230, 230)
+AuthBox.Font = Enum.Font.Gotham
+AuthBox.TextSize = 13
+AuthBox.ClearTextOnFocus = false
+AuthBox.Parent = AuthFrame
+local AuthBoxCorner = Instance.new("UICorner")
+AuthBoxCorner.CornerRadius = UDim.new(0, 6)
+AuthBoxCorner.Parent = AuthBox
+local AuthBtn = Instance.new("TextButton")
+AuthBtn.Size = UDim2.new(1, -24, 0, 32)
+AuthBtn.Position = UDim2.new(0, 12, 0, 90)
+AuthBtn.BackgroundColor3 = Color3.fromRGB(0, 140, 100)
+AuthBtn.Text = "Unlock"
+AuthBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+AuthBtn.Font = Enum.Font.GothamBold
+AuthBtn.TextSize = 13
+AuthBtn.Parent = AuthFrame
+local AuthBtnCorner = Instance.new("UICorner")
+AuthBtnCorner.CornerRadius = UDim.new(0, 6)
+AuthBtnCorner.Parent = AuthBtn
+local AuthStatus = Instance.new("TextLabel")
+AuthStatus.Size = UDim2.new(1, -24, 0, 16)
+AuthStatus.Position = UDim2.new(0, 12, 0, 122)
+AuthStatus.BackgroundTransparency = 1
+AuthStatus.Text = ""
+AuthStatus.TextColor3 = Color3.fromRGB(255, 80, 80)
+AuthStatus.Font = Enum.Font.Gotham
+AuthStatus.TextSize = 11
+AuthStatus.Parent = AuthFrame
+
+-- Hauptfenster (hidden until password)
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, 320, 0, 660)
@@ -22,6 +94,7 @@ MainFrame.Position = UDim2.new(0.5, -160, 0.5, -300)
 MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
 MainFrame.BorderSizePixel = 0
 MainFrame.ClipsDescendants = true
+MainFrame.Visible = false
 MainFrame.Parent = ScreenGui
 local UICorner = Instance.new("UICorner")
 UICorner.CornerRadius = UDim.new(0, 8)
@@ -338,6 +411,7 @@ Container.CanvasSize = UDim2.new(0, 0, 0, UIListLayout.AbsoluteContentSize.Y + 1
 -- MENÜ SCHLIESSEN / ÖFFNEN
 local MenuVisible = true
 UserInputService.InputBegan:Connect(function(input, processed)
+    if not ScriptUnlocked then return end
     if not processed and input.KeyCode == GetMenuKeybind() then
         MenuVisible = not MenuVisible
         MainFrame.Visible = MenuVisible
@@ -426,11 +500,13 @@ local function getClosestPlayerToMouse()
     return closestPlayer
 end
 UserInputService.InputBegan:Connect(function(input, processed)
+    if not ScriptUnlocked then return end
     if not processed and input.KeyCode == GetAimKeybind() then
         IsAiming = true
     end
 end)
 UserInputService.InputEnded:Connect(function(input)
+    if not ScriptUnlocked then return end
     if input.KeyCode == GetAimKeybind() then
         IsAiming = false
         if not GetTargetLock() then
@@ -498,6 +574,10 @@ end
 -- Watch toggle state
 local lastSpinState = false
 RunService.Heartbeat:Connect(function()
+    if not ScriptUnlocked then
+        if lastSpinState then stopSpinbot() lastSpinState = false end
+        return
+    end
     local on = GetSpinToggle()
     if on and not lastSpinState then
         startSpinbot()
@@ -650,6 +730,7 @@ end
 -- Fly key controls (WASD while flying)
 UserInputService.InputBegan:Connect(function(input, processed)
     if processed then return end
+    if not ScriptUnlocked then return end
     if input.KeyCode == GetFlyKeybind() then
         if nowe then
             stopFlyInternal()
@@ -716,12 +797,13 @@ local function setNoclip(state)
 end
 UserInputService.InputBegan:Connect(function(input, processed)
     if processed then return end
+    if not ScriptUnlocked then return end
     if input.KeyCode == GetNoclipKeybind() then
         setNoclip(not noClipEnabled)
     end
 end)
 RunService.Stepped:Connect(function()
-    if not noClipEnabled then return end
+    if not ScriptUnlocked or not noClipEnabled then return end
     local char = LocalPlayer.Character
     if not char then return end
     for _, part in ipairs(char:GetDescendants()) do
@@ -734,6 +816,11 @@ LocalPlayer.CharacterAdded:Connect(function()
 end)
 -- Main Loop
 RunService.RenderStepped:Connect(function()
+    if not ScriptUnlocked then
+        FOVCircle.Visible = false
+        for _, box in pairs(esps) do box.Visible = false end
+        return
+    end
     local mousePos = UserInputService:GetMouseLocation()
     FOVCircle.Position = mousePos
     FOVCircle.Radius = GetFovDetection()
@@ -791,8 +878,28 @@ RunService.RenderStepped:Connect(function()
         end
     end
 end)
+
+-- PASSWORD UNLOCK
+local function tryUnlock()
+    if AuthBox.Text == PASSWORD then
+        ScriptUnlocked = true
+        AuthFrame.Visible = false
+        MainFrame.Visible = true
+        MenuVisible = true
+        AuthStatus.Text = ""
+    else
+        AuthStatus.Text = "Wrong password"
+        AuthBox.Text = ""
+    end
+end
+AuthBtn.MouseButton1Click:Connect(tryUnlock)
+AuthBox.FocusLost:Connect(function(enter)
+    if enter then tryUnlock() end
+end)
+
 print("========================================")
 print("  big piggie pro script reborn LOADED")
+print("  Enter password to unlock")
 print("  Aim: Q | Fly: X | Noclip: B | Menu: RightShift")
 print("  Spinbot: UI toggle only (no bind)")
 print("========================================")
