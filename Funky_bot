@@ -1,7 +1,7 @@
 --[[
   big piggie pro script reborn
   Tabs: Combat | Movement | Visuals
-  No Recoil (Rivals getgc) + Hold-Y Teleport to enemy
+  No Recoil (Rivals getgc) + Hold-Y Teleport to enemy (closer) + MaxTargetDist
   Config system: JSON multi-config (max 5) + list UI
 ]]
 
@@ -27,6 +27,7 @@ local Config = {
 	TargetLock = true,
 	WallCheck = true,
 	FovRadius = 120,
+	MaxTargetDist = 150,
 	NoRecoil = true,
 	NoSpread = true,
 	AimPartHead = true,
@@ -543,6 +544,7 @@ local GetMasterToggle, SetMasterToggle = createToggle(PageCombat, "Aim Aktiviere
 local GetTargetLock, SetTargetLock = createToggle(PageCombat, "Target Lock-On", true, "TargetLock")
 local GetWallCheck, SetWallCheck = createToggle(PageCombat, "Wall Check", true, "WallCheck")
 local GetFovDetection, SetFovDetection = createSlider(PageCombat, "FOV Radius", 30, 1000, 120, "FovRadius")
+local GetMaxTargetDist, SetMaxTargetDist = createSlider(PageCombat, "Max Target Dist (Studs)", 50, 400, 150, "MaxTargetDist")
 local GetNoRecoil, SetNoRecoil = createToggle(PageCombat, "No Recoil (Rivals)", true, "NoRecoil")
 local GetNoSpread, SetNoSpread = createToggle(PageCombat, "No Spread (Rivals)", true, "NoSpread")
 local GetAimSmoothness, SetAimSmoothness = createSlider(PageCombat, "Mouse Smoothness (1=snap, 10=ultra)", 1, 10, 1, "AimSmoothness")
@@ -898,6 +900,7 @@ local function applyConfigToUI()
 	SetTargetLock(Config.TargetLock)
 	SetWallCheck(Config.WallCheck)
 	SetFovDetection(Config.FovRadius)
+	if SetMaxTargetDist then SetMaxTargetDist(Config.MaxTargetDist or 150) end
 	SetNoRecoil(Config.NoRecoil)
 	SetNoSpread(Config.NoSpread)
 	SetAimSmoothness(Config.AimSmoothness or 1)
@@ -1079,27 +1082,40 @@ RunService:BindToRenderStep("PiggieNoRecoilCam", Enum.RenderPriority.Camera.Valu
 end)
 
 -- TP TO ENEMY (hold) + auto look at head
+-- Robust hold detection: poll + events (fixes multi-press needed)
 local IsTpHolding = false
+local function refreshTpHold()
+	local key = GetTpKeybind()
+	if key then
+		IsTpHolding = UserInputService:IsKeyDown(key)
+	else
+		IsTpHolding = false
+	end
+end
 UserInputService.InputBegan:Connect(function(input, processed)
-	if processed then return end
-	if input.KeyCode == GetTpKeybind() then IsTpHolding = true end
+	-- do not require not-processed so chat/UI doesn't block TP
+	if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == GetTpKeybind() then
+		IsTpHolding = true
+	end
 end)
 UserInputService.InputEnded:Connect(function(input)
-	if input.KeyCode == GetTpKeybind() then IsTpHolding = false end
+	if input.UserInputType == Enum.UserInputType.Keyboard and input.KeyCode == GetTpKeybind() then
+		IsTpHolding = false
+	end
 end)
-
 local function getClosestEnemyForTp()
 	local best, bestDist, bestChar = nil, math.huge, nil
 	local myChar = LocalPlayer.Character
 	local myHRP = myChar and myChar:FindFirstChild("HumanoidRootPart")
 	if not myHRP then return nil, nil end
+	local maxD = GetMaxTargetDist and GetMaxTargetDist() or 150
 	for _, p in ipairs(Players:GetPlayers()) do
 		if p ~= LocalPlayer and not ExcludedPlayers[p.Name] and p.Character then
 			local hum = p.Character:FindFirstChildOfClass("Humanoid")
 			local root = p.Character:FindFirstChild("HumanoidRootPart")
 			if hum and root and hum.Health > 0 then
 				local d = (root.Position - myHRP.Position).Magnitude
-				if d < bestDist then
+				if d < bestDist and d <= maxD then
 					bestDist = d
 					best = root
 					bestChar = p.Character
@@ -1110,14 +1126,16 @@ local function getClosestEnemyForTp()
 	return best, bestChar
 end
 
+-- single Heartbeat: poll key + TP (no multi-press / desync)
 RunService.Heartbeat:Connect(function()
+	refreshTpHold()
 	if not IsTpHolding then return end
 	local targetRoot, targetChar = getClosestEnemyForTp()
 	local myHRP = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
 	if targetRoot and myHRP then
 		local head = targetChar and targetChar:FindFirstChild("Head")
 		local lookTarget = head and head.Position or targetRoot.Position
-		local offset = targetRoot.CFrame.LookVector * -3 + Vector3.new(0, 1.5, 0)
+		local offset = targetRoot.CFrame.LookVector * -1.2 + Vector3.new(0, 1.2, 0)
 		myHRP.CFrame = CFrame.new(targetRoot.Position + offset, lookTarget)
 		local camPos = Camera.CFrame.Position
 		Camera.CFrame = CFrame.new(camPos, lookTarget)
@@ -1166,18 +1184,24 @@ local function getClosestPlayerToMouse()
 	local closestPlayer = nil
 	local shortestDistance = GetFovDetection()
 	local mousePos = UserInputService:GetMouseLocation()
+	local myChar = LocalPlayer.Character
+	local myHRP = myChar and myChar:FindFirstChild("HumanoidRootPart")
+	local maxD = GetMaxTargetDist and GetMaxTargetDist() or 150
 	for _, player in ipairs(Players:GetPlayers()) do
 		if player ~= LocalPlayer and not ExcludedPlayers[player.Name] and player.Character then
 			local rootPart = player.Character:FindFirstChild("HumanoidRootPart")
 			local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
 			if rootPart and humanoid and humanoid.Health > 0 then
-				local screenPos, onScreen = Camera:WorldToViewportPoint(rootPart.Position)
-				if onScreen then
-					local distanceToMouse = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
-					if distanceToMouse < shortestDistance then
-						if isVisible(rootPart) then
-							shortestDistance = distanceToMouse
-							closestPlayer = player
+				local worldDist = myHRP and (rootPart.Position - myHRP.Position).Magnitude or 0
+				if worldDist <= maxD then
+					local screenPos, onScreen = Camera:WorldToViewportPoint(rootPart.Position)
+					if onScreen then
+						local distanceToMouse = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
+						if distanceToMouse < shortestDistance then
+							if isVisible(rootPart) then
+								shortestDistance = distanceToMouse
+								closestPlayer = player
+							end
 						end
 					end
 				end
@@ -1536,6 +1560,6 @@ print("========================================")
 print("  big piggie pro script reborn LOADED")
 print("  Tabs: Combat | Movement | Visuals")
 print("  Aim: Q | TP Enemy: Y hold | Fly: X | Noclip: B | Menu: RightShift")
-print("  FOV max 1000 | Mouse Smoothness 1-10")
-print("  Config: big_piggie_configs/*.json (max 5)")
+print("  FOV max 1000 | MaxTargetDist 50-400 (default 150) | Mouse Smoothness 1-10")
+print("  TP closer to back for knife | Config: big_piggie_configs/*.json (max 5)")
 print("========================================")
