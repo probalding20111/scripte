@@ -34,7 +34,6 @@ local Config = {
 	AimModeCamera = true,
 	AimKey = "Q",
 	TpKey = "Y",
-	AimSmoothness = 1,
 	SpinEnabled = false,
 	SpinSpeed = 5,
 	FlyKey = "X",
@@ -247,8 +246,8 @@ ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
 
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
-MainFrame.Size = UDim2.new(0, 360, 0, 600)
-MainFrame.Position = UDim2.new(0.5, -180, 0.5, -300)
+MainFrame.Size = UDim2.new(0, 480, 0, 640)
+MainFrame.Position = UDim2.new(0.5, -240, 0.5, -320)
 MainFrame.BackgroundColor3 = Color3.fromRGB(22, 22, 24)
 MainFrame.BorderSizePixel = 0
 MainFrame.ClipsDescendants = true
@@ -296,7 +295,7 @@ TabLayout.Parent = TabBar
 
 local function makeTabBtn(text)
 	local b = Instance.new("TextButton")
-	b.Size = UDim2.new(0, 108, 1, 0)
+	b.Size = UDim2.new(0, 110, 1, 0)
 	b.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
 	b.Text = text
 	b.TextColor3 = Color3.fromRGB(200, 200, 210)
@@ -313,6 +312,7 @@ end
 local TabCombat = makeTabBtn("Combat")
 local TabMovement = makeTabBtn("Movement")
 local TabVisuals = makeTabBtn("Visuals")
+local TabMisc = makeTabBtn("Misc")
 
 local Content = Instance.new("Frame")
 Content.Name = "Content"
@@ -342,14 +342,15 @@ end
 local PageCombat, LayCombat = makePage()
 local PageMovement, LayMovement = makePage()
 local PageVisuals, LayVisuals = makePage()
+local PageMisc, LayMisc = makePage()
 PageCombat.Visible = true
 
 local function setActiveTab(activeBtn, activePage)
-	for _, btn in ipairs({TabCombat, TabMovement, TabVisuals}) do
+	for _, btn in ipairs({TabCombat, TabMovement, TabVisuals, TabMisc}) do
 		btn.BackgroundColor3 = Color3.fromRGB(38, 38, 42)
 		btn.TextColor3 = Color3.fromRGB(200, 200, 210)
 	end
-	for _, page in ipairs({PageCombat, PageMovement, PageVisuals}) do
+	for _, page in ipairs({PageCombat, PageMovement, PageVisuals, PageMisc}) do
 		page.Visible = false
 	end
 	activeBtn.BackgroundColor3 = Color3.fromRGB(0, 140, 200)
@@ -360,6 +361,7 @@ end
 TabCombat.MouseButton1Click:Connect(function() setActiveTab(TabCombat, PageCombat) end)
 TabMovement.MouseButton1Click:Connect(function() setActiveTab(TabMovement, PageMovement) end)
 TabVisuals.MouseButton1Click:Connect(function() setActiveTab(TabVisuals, PageVisuals) end)
+TabMisc.MouseButton1Click:Connect(function() setActiveTab(TabMisc, PageMisc) end)
 setActiveTab(TabCombat, PageCombat)
 
 -- HELPERS
@@ -547,7 +549,6 @@ local GetFovDetection, SetFovDetection = createSlider(PageCombat, "FOV Radius", 
 local GetMaxTargetDist, SetMaxTargetDist = createSlider(PageCombat, "Max Target Dist (Studs)", 50, 400, 150, "MaxTargetDist")
 local GetNoRecoil, SetNoRecoil = createToggle(PageCombat, "No Recoil (Rivals)", true, "NoRecoil")
 local GetNoSpread, SetNoSpread = createToggle(PageCombat, "No Spread (Rivals)", true, "NoSpread")
-local GetAimSmoothness, SetAimSmoothness = createSlider(PageCombat, "Mouse Smoothness (1=snap, 10=ultra)", 1, 10, 1, "AimSmoothness")
 
 local AimPartHead = Config.AimPartHead
 local AimPartRow = Instance.new("Frame")
@@ -600,6 +601,26 @@ AimPartRow.Parent = PageCombat
 local function GetAimPartName()
 	return AimPartHead and "Head" or "HumanoidRootPart"
 end
+
+-- true aim point (Rivals head mesh sits high; aim slightly lower into face)
+local function getAimPoint(char)
+	if not char then return nil end
+	if AimPartHead then
+		local head = char:FindFirstChild("Head")
+		if head then
+			-- center of head, nudge down so crosshair hits face not above skull
+			return head.Position + Vector3.new(0, -0.10, 0)
+		end
+	end
+	local root = char:FindFirstChild("HumanoidRootPart")
+	if root then
+		return root.Position + Vector3.new(0, 0.35, 0) -- upper chest
+	end
+	local upper = char:FindFirstChild("UpperTorso") or char:FindFirstChild("Torso")
+	if upper then return upper.Position end
+	return nil
+end
+
 
 local AimModeCamera = Config.AimModeCamera
 local AimModeRow = Instance.new("Frame")
@@ -749,7 +770,7 @@ local GetMenuKeybind, SetMenuKeybind = createKeybind(PageMovement, "Menü Taste"
 local GetEspToggle, SetEspToggle = createToggle(PageVisuals, "ESP Boxen Aktivieren", true, "EspEnabled")
 local GetEspScale, SetEspScale = createSlider(PageVisuals, "ESP Boxen-Größe (%)", 50, 200, 50, "EspScale")
 
--- CONFIG SECTION
+-- ========== MISC TAB: CONFIG + UNLOAD ==========
 local ConfigHeader = Instance.new("TextLabel")
 ConfigHeader.Size = UDim2.new(1, 0, 0, 22)
 ConfigHeader.BackgroundTransparency = 1
@@ -757,7 +778,7 @@ ConfigHeader.Text = "--- CONFIG (max " .. MAX_CONFIGS .. ") ---"
 ConfigHeader.TextColor3 = Color3.fromRGB(150, 150, 160)
 ConfigHeader.Font = Enum.Font.GothamBold
 ConfigHeader.TextSize = 11
-ConfigHeader.Parent = PageVisuals
+ConfigHeader.Parent = PageMisc
 
 local ConfigNameBox = Instance.new("TextBox")
 ConfigNameBox.Size = UDim2.new(1, 0, 0, 28)
@@ -768,13 +789,13 @@ ConfigNameBox.PlaceholderColor3 = Color3.fromRGB(100, 100, 110)
 ConfigNameBox.TextColor3 = Color3.fromRGB(230, 230, 240)
 ConfigNameBox.Font = Enum.Font.Gotham
 ConfigNameBox.TextSize = 12
-ConfigNameBox.Parent = PageVisuals
+ConfigNameBox.Parent = PageMisc
 Instance.new("UICorner", ConfigNameBox).CornerRadius = UDim.new(0, 4)
 
 local ConfigBtnRow = Instance.new("Frame")
 ConfigBtnRow.Size = UDim2.new(1, 0, 0, 36)
 ConfigBtnRow.BackgroundTransparency = 1
-ConfigBtnRow.Parent = PageVisuals
+ConfigBtnRow.Parent = PageMisc
 
 local SaveBtn = Instance.new("TextButton")
 SaveBtn.Size = UDim2.new(0.32, -4, 1, 0)
@@ -817,12 +838,12 @@ ConfigListHeader.TextColor3 = Color3.fromRGB(140, 140, 150)
 ConfigListHeader.Font = Enum.Font.Gotham
 ConfigListHeader.TextSize = 11
 ConfigListHeader.TextXAlignment = Enum.TextXAlignment.Left
-ConfigListHeader.Parent = PageVisuals
+ConfigListHeader.Parent = PageMisc
 
 local ConfigListContainer = Instance.new("Frame")
 ConfigListContainer.Size = UDim2.new(1, 0, 0, 120)
 ConfigListContainer.BackgroundColor3 = Color3.fromRGB(18, 18, 22)
-ConfigListContainer.Parent = PageVisuals
+ConfigListContainer.Parent = PageMisc
 Instance.new("UICorner", ConfigListContainer).CornerRadius = UDim.new(0, 6)
 
 local ConfigListScroll = Instance.new("ScrollingFrame")
@@ -845,7 +866,7 @@ LoadSelectedBtn.Text = "Load Selected"
 LoadSelectedBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 LoadSelectedBtn.Font = Enum.Font.GothamBold
 LoadSelectedBtn.TextSize = 12
-LoadSelectedBtn.Parent = PageVisuals
+LoadSelectedBtn.Parent = PageMisc
 Instance.new("UICorner", LoadSelectedBtn).CornerRadius = UDim.new(0, 4)
 
 local PathLabel = Instance.new("TextLabel")
@@ -857,7 +878,7 @@ PathLabel.Font = Enum.Font.Gotham
 PathLabel.TextSize = 11
 PathLabel.TextWrapped = true
 PathLabel.TextXAlignment = Enum.TextXAlignment.Left
-PathLabel.Parent = PageVisuals
+PathLabel.Parent = PageMisc
 
 local function refreshConfigList()
 	for _, child in ipairs(ConfigListScroll:GetChildren()) do
@@ -892,7 +913,7 @@ local function refreshConfigList()
 	end
 	ConfigListScroll.CanvasSize = UDim2.new(0, 0, 0, ConfigListLayout.AbsoluteContentSize.Y + 4)
 	PathLabel.Text = "Aktiv: " .. selectedConfigName .. " (" .. #configs .. "/" .. MAX_CONFIGS .. ")  |  " .. CONFIG_FOLDER .. "/"
-	refreshCanvas(PageVisuals, LayVisuals)
+	refreshCanvas(PageMisc, LayMisc)
 end
 
 local function applyConfigToUI()
@@ -903,7 +924,6 @@ local function applyConfigToUI()
 	if SetMaxTargetDist then SetMaxTargetDist(Config.MaxTargetDist or 150) end
 	SetNoRecoil(Config.NoRecoil)
 	SetNoSpread(Config.NoSpread)
-	SetAimSmoothness(Config.AimSmoothness or 1)
 	AimPartHead = Config.AimPartHead
 	HeadBtn.BackgroundColor3 = AimPartHead and Color3.fromRGB(0, 140, 200) or Color3.fromRGB(45, 45, 50)
 	BodyBtn.BackgroundColor3 = (not AimPartHead) and Color3.fromRGB(0, 140, 200) or Color3.fromRGB(45, 45, 50)
@@ -979,6 +999,38 @@ end)
 
 refreshConfigList()
 
+
+-- Unload
+local UnloadHeader = Instance.new("TextLabel")
+UnloadHeader.Size = UDim2.new(1, 0, 0, 22)
+UnloadHeader.BackgroundTransparency = 1
+UnloadHeader.Text = "--- SCRIPT ---"
+UnloadHeader.TextColor3 = Color3.fromRGB(150, 150, 160)
+UnloadHeader.Font = Enum.Font.GothamBold
+UnloadHeader.TextSize = 11
+UnloadHeader.Parent = PageMisc
+
+local UnloadBtn = Instance.new("TextButton")
+UnloadBtn.Size = UDim2.new(1, 0, 0, 40)
+UnloadBtn.BackgroundColor3 = Color3.fromRGB(160, 30, 30)
+UnloadBtn.Text = "UNLOAD (alles aus)"
+UnloadBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+UnloadBtn.Font = Enum.Font.GothamBold
+UnloadBtn.TextSize = 14
+UnloadBtn.Parent = PageMisc
+Instance.new("UICorner", UnloadBtn).CornerRadius = UDim.new(0, 6)
+
+local UnloadNote = Instance.new("TextLabel")
+UnloadNote.Size = UDim2.new(1, 0, 0, 36)
+UnloadNote.BackgroundTransparency = 1
+UnloadNote.Text = "Stoppt Aim/TP/ESP/Fly/Noclip/Spin/NoRecoil, loescht UI + Drawings."
+UnloadNote.TextColor3 = Color3.fromRGB(140, 140, 150)
+UnloadNote.Font = Enum.Font.Gotham
+UnloadNote.TextSize = 11
+UnloadNote.TextWrapped = true
+UnloadNote.TextXAlignment = Enum.TextXAlignment.Left
+UnloadNote.Parent = PageMisc
+
 local FOVCircle = Drawing.new("Circle")
 FOVCircle.Color = Color3.fromRGB(255, 255, 255)
 FOVCircle.Thickness = 1
@@ -989,9 +1041,11 @@ FOVCircle.Visible = false
 LayCombat:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() refreshCanvas(PageCombat, LayCombat) end)
 LayMovement:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() refreshCanvas(PageMovement, LayMovement) end)
 LayVisuals:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() refreshCanvas(PageVisuals, LayVisuals) end)
+LayMisc:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function() refreshCanvas(PageMisc, LayMisc) end)
 refreshCanvas(PageCombat, LayCombat)
 refreshCanvas(PageMovement, LayMovement)
 refreshCanvas(PageVisuals, LayVisuals)
+refreshCanvas(PageMisc, LayMisc)
 
 local MenuVisible = true
 UserInputService.InputBegan:Connect(function(input, processed)
@@ -1055,12 +1109,14 @@ task.spawn(function()
 end)
 
 local savedPitch = nil
+local IsAiming = false -- declared early for no-recoil / aim coordination
 local function isShooting()
 	return UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)
 end
 
 RunService:BindToRenderStep("PiggieNoRecoilCam", Enum.RenderPriority.Camera.Value + 1, function()
-	if not GetNoRecoil() then
+	-- Skip cam lock while aimbot is actively aiming — prevents flick fight with aim writes
+	if not GetNoRecoil() or IsAiming then
 		savedPitch = nil
 		return
 	end
@@ -1162,9 +1218,10 @@ for _, p in ipairs(Players:GetPlayers()) do
 	if p ~= LocalPlayer then createEsp(p) end
 end
 
--- AIMBOT
+-- AIMBOT (full system from complete version — no smoothness slider, factor=1 snap)
 local CurrentTarget = nil
-local IsAiming = false
+-- IsAiming declared earlier
+local ScriptUnloaded = false
 
 local function isVisible(targetPart)
 	if not GetWallCheck() then return true end
@@ -1184,16 +1241,21 @@ local function getClosestPlayerToMouse()
 	local closestPlayer = nil
 	local shortestDistance = GetFovDetection()
 	local mousePos = UserInputService:GetMouseLocation()
-	local myChar = LocalPlayer.Character
-	local myHRP = myChar and myChar:FindFirstChild("HumanoidRootPart")
-	local maxD = GetMaxTargetDist and GetMaxTargetDist() or 150
+	local myHRP = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+	local maxRange = (GetMaxTargetDist and GetMaxTargetDist()) or 150
 	for _, player in ipairs(Players:GetPlayers()) do
 		if player ~= LocalPlayer and not ExcludedPlayers[player.Name] and player.Character then
 			local rootPart = player.Character:FindFirstChild("HumanoidRootPart")
 			local humanoid = player.Character:FindFirstChildOfClass("Humanoid")
 			if rootPart and humanoid and humanoid.Health > 0 then
-				local worldDist = myHRP and (rootPart.Position - myHRP.Position).Magnitude or 0
-				if worldDist <= maxD then
+				local inRange = true
+				if myHRP then
+					local worldDist = (rootPart.Position - myHRP.Position).Magnitude
+					if worldDist > maxRange then
+						inRange = false
+					end
+				end
+				if inRange then
 					local screenPos, onScreen = Camera:WorldToViewportPoint(rootPart.Position)
 					if onScreen then
 						local distanceToMouse = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
@@ -1211,13 +1273,36 @@ local function getClosestPlayerToMouse()
 	return closestPlayer
 end
 
+local function refreshAimHold()
+	local key = GetAimKeybind and GetAimKeybind() or nil
+	if key then
+		local ok, down = pcall(function()
+			return UserInputService:IsKeyDown(key)
+		end)
+		IsAiming = ok and down == true
+	else
+		IsAiming = false
+	end
+	if not IsAiming and not (GetTargetLock and GetTargetLock()) then
+		CurrentTarget = nil
+	end
+end
+
 UserInputService.InputBegan:Connect(function(input, processed)
-	if not processed and input.KeyCode == GetAimKeybind() then IsAiming = true end
+	if input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+	local key = GetAimKeybind and GetAimKeybind() or nil
+	if key and input.KeyCode == key then
+		IsAiming = true
+	end
 end)
 UserInputService.InputEnded:Connect(function(input)
-	if input.KeyCode == GetAimKeybind() then
+	if input.UserInputType ~= Enum.UserInputType.Keyboard then return end
+	local key = GetAimKeybind and GetAimKeybind() or nil
+	if key and input.KeyCode == key then
 		IsAiming = false
-		if not GetTargetLock() then CurrentTarget = nil end
+		if not (GetTargetLock and GetTargetLock()) then
+			CurrentTarget = nil
+		end
 	end
 end)
 
@@ -1464,6 +1549,8 @@ end)
 
 -- MAIN LOOP
 RunService.RenderStepped:Connect(function()
+	refreshAimHold()
+
 	local mousePos = UserInputService:GetMouseLocation()
 	FOVCircle.Position = mousePos
 	FOVCircle.Radius = GetFovDetection()
@@ -1491,7 +1578,10 @@ RunService.RenderStepped:Connect(function()
 		end
 	end
 
-	if not GetMasterToggle() then CurrentTarget = nil return end
+	if not GetMasterToggle() then
+		CurrentTarget = nil
+		return
+	end
 
 	if CurrentTarget then
 		local char = CurrentTarget.Character
@@ -1508,44 +1598,58 @@ RunService.RenderStepped:Connect(function()
 		else
 			CurrentTarget = getClosestPlayerToMouse()
 		end
+
 		if CurrentTarget and CurrentTarget.Character then
-			local partName = GetAimPartName()
-			local part = CurrentTarget.Character:FindFirstChild(partName)
-				or CurrentTarget.Character:FindFirstChild("Head")
-				or CurrentTarget.Character:FindFirstChild("HumanoidRootPart")
-			if part then
+			local aimPos = getAimPoint(CurrentTarget.Character)
+			if aimPos then
 				if GetAimModeCamera() then
+					-- Camera mode: hard snap
 					local camPos = Camera.CFrame.Position
-					local lookAt = part.Position
-					Camera.CFrame = CFrame.new(camPos, lookAt)
-					local char = LocalPlayer.Character
-					local hrp = char and char:FindFirstChild("HumanoidRootPart")
-					local hum = char and char:FindFirstChildOfClass("Humanoid")
-					if hrp and hum and hum.Health > 0 then
-						local flatLook = Vector3.new(lookAt.X - hrp.Position.X, 0, lookAt.Z - hrp.Position.Z)
-						if flatLook.Magnitude > 0.1 then
-							local targetCF = CFrame.new(hrp.Position, hrp.Position + flatLook)
-							hrp.CFrame = hrp.CFrame:Lerp(targetCF, 0.55)
-						end
-					end
+					Camera.CFrame = CFrame.new(camPos, aimPos)
 				else
-					-- Mouse mode with smoothness (1 = snap, 10 = ultra smooth)
-					local screen, onScreen = Camera:WorldToViewportPoint(part.Position)
-					if onScreen then
+					-- Mouse mode: small steps toward target (no full-pixel snap / no flick)
+					local screen, onScreen = Camera:WorldToViewportPoint(aimPos)
+					if onScreen and screen.Z > 0 then
 						local mPos = UserInputService:GetMouseLocation()
 						local dx = screen.X - mPos.X
 						local dy = screen.Y - mPos.Y
-						local smooth = math.clamp(GetAimSmoothness(), 1, 10)
-						-- 1 -> factor ~1.0 (full snap), 10 -> factor ~0.08 (very slow)
-						local factor = 1 / smooth
-						if type(mousemoverel) == "function" then
-							mousemoverel(dx * factor, dy * factor)
-						else
-							local camPos = Camera.CFrame.Position
-							local currentLook = Camera.CFrame.LookVector
-							local targetLook = (part.Position - camPos).Unit
-							local blended = currentLook:Lerp(targetLook, factor)
-							Camera.CFrame = CFrame.new(camPos, camPos + blended)
+						-- deadzone: ignore tiny error so it doesn't jitter
+						if math.abs(dx) < 2.5 then dx = 0 end
+						if math.abs(dy) < 2.5 then dy = 0 end
+
+						if dx ~= 0 or dy ~= 0 then
+							-- pull only a fraction per frame so Rivals camera doesn't overshoot
+							local pull = 0.28
+							local stepX = dx * pull
+							local stepY = dy * pull
+							-- hard cap per frame (pixels)
+							local maxStep = 18
+							if stepX > maxStep then stepX = maxStep elseif stepX < -maxStep then stepX = -maxStep end
+							if stepY > maxStep then stepY = maxStep elseif stepY < -maxStep then stepY = -maxStep end
+
+							local moved = false
+							if type(mousemoverel) == "function" then
+								local ok = pcall(function() mousemoverel(stepX, stepY) end)
+								moved = ok == true
+							end
+							if not moved and type(mousemoveabs) == "function" then
+								local ok = pcall(function() mousemoveabs(mPos.X + stepX, mPos.Y + stepY) end)
+								moved = ok == true
+							end
+							if not moved then
+								local ok = pcall(function()
+									local vim = game:GetService("VirtualInputManager")
+									vim:SendMouseMoveEvent(mPos.X + stepX, mPos.Y + stepY, game)
+								end)
+								moved = ok == true
+							end
+							if not moved then
+								-- gentle camera rotation fallback (low sens)
+								local sens = 0.0011
+								local yaw = -stepX * sens
+								local pitch = -stepY * sens
+								Camera.CFrame = Camera.CFrame * CFrame.Angles(pitch, yaw, 0)
+							end
 						end
 					end
 				end
@@ -1556,10 +1660,58 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
+
+-- ========== UNLOAD ==========
+local function unloadScript()
+	if ScriptUnloaded then return end
+	ScriptUnloaded = true
+	pcall(function()
+		if SetMasterToggle then SetMasterToggle(false) end
+		if SetEspToggle then SetEspToggle(false) end
+		if SetSpinToggle then SetSpinToggle(false) end
+		if SetNoRecoil then SetNoRecoil(false) end
+		if SetNoSpread then SetNoSpread(false) end
+	end)
+	IsAiming = false
+	CurrentTarget = nil
+	IsTpHolding = false
+	pcall(function()
+		if stopSpinbot then stopSpinbot() end
+	end)
+	pcall(function()
+		if stopFlyInternal then stopFlyInternal() end
+	end)
+	pcall(function()
+		if setNoclip then setNoclip(false) end
+	end)
+	pcall(function()
+		RunService:UnbindFromRenderStep("PiggieNoRecoilCam")
+	end)
+	pcall(function()
+		if FOVCircle then FOVCircle.Visible = false FOVCircle:Remove() end
+	end)
+	pcall(function()
+		for player, box in pairs(esps) do
+			if box then box:Remove() end
+		end
+		table.clear(esps)
+	end)
+	pcall(function()
+		if ScreenGui then ScreenGui:Destroy() end
+	end)
+	print("[big piggie] UNLOADED")
+end
+
+if UnloadBtn then
+	UnloadBtn.MouseButton1Click:Connect(function()
+		unloadScript()
+	end)
+end
+
 print("========================================")
 print("  big piggie pro script reborn LOADED")
-print("  Tabs: Combat | Movement | Visuals")
-print("  Aim: Q | TP Enemy: Y hold | Fly: X | Noclip: B | Menu: RightShift")
-print("  FOV max 1000 | MaxTargetDist 50-400 (default 150) | Mouse Smoothness 1-10")
-print("  TP closer to back for knife | Config: big_piggie_configs/*.json (max 5)")
+print("  Tabs: Combat | Movement | Visuals | Misc")
+print("  Aim: Q (full system, snap) | TP Enemy: Y hold | Fly: X | Noclip: B | Menu: RightShift")
+print("  FOV + MaxTargetDist | Camera/Mouse modes | No smoothness slider")
+print("  TP unchanged from current | Config: big_piggie_configs/*.json (max 5)")
 print("========================================")
