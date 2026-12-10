@@ -1191,7 +1191,7 @@ RunService.Heartbeat:Connect(function()
 	if targetRoot and myHRP then
 		local head = targetChar and targetChar:FindFirstChild("Head")
 		local lookTarget = head and head.Position or targetRoot.Position
-		local offset = targetRoot.CFrame.LookVector * -1.2 + Vector3.new(0, 1.2, 0)
+		local offset = targetRoot.CFrame.LookVector * -2.8 + Vector3.new(0, 1.2, 0)
 		myHRP.CFrame = CFrame.new(targetRoot.Position + offset, lookTarget)
 		local camPos = Camera.CFrame.Position
 		Camera.CFrame = CFrame.new(camPos, lookTarget)
